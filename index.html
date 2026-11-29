@@ -17,7 +17,7 @@
     }
     .app {
       width: 100%;
-      max-width: 560px;
+      max-width: 580px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -56,7 +56,7 @@
       border-radius: 12px;
       border: none;
       padding: 10px 12px;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -65,8 +65,7 @@
       color: #f8fafc;
       border: 1px solid #475569;
       flex: 1;
-      min-width: 115px;
-      cursor: pointer;
+      min-width: 120px;
     }
     .swap-btn {
       background: #334155;
@@ -78,7 +77,7 @@
       color: #cbd5e1;
       border: 1px solid #475569;
       padding: 7px 11px;
-      font-size: 13px;
+      font-size: 12.5px;
     }
     .pill-btn.active {
       background: #0ea5e9;
@@ -96,6 +95,10 @@
       line-height: 1.5;
       white-space: pre-wrap;
       word-break: break-word;
+      transition: transform 0.2s ease;
+    }
+    .box.flipped {
+      transform: rotate(180deg);
     }
     .dialogue-grid {
       display: grid;
@@ -128,9 +131,11 @@
       display: flex;
       gap: 8px;
       margin-top: 10px;
+      flex-wrap: wrap;
     }
     .sub-btn {
       flex: 1;
+      min-width: 130px;
       background: #3b82f6;
       color: #ffffff;
       font-size: 14px;
@@ -139,8 +144,26 @@
     .ghost-btn {
       background: #334155;
       color: #e2e8f0;
-      font-size: 14px;
+      font-size: 13.5px;
       padding: 10px 12px;
+    }
+    .phrase-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .phrase-btn {
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      padding: 8px 11px;
+      font-size: 13px;
+      border-radius: 10px;
+    }
+    .phrase-btn:active {
+      background: #0284c7;
+      color: #ffffff;
     }
     .history-title-row {
       display: flex;
@@ -152,7 +175,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 260px;
+      max-height: 280px;
       overflow-y: auto;
     }
     .history-item {
@@ -210,51 +233,97 @@
   <div class="app">
     <div class="header">
       <h1>Spoke (Voice Translator)</h1>
-      <div id="status" class="status">พร้อมใช้งาน — เลือกฝั่งพูดหรือกดปุ่มไมค์เพื่อเริ่ม</div>
+      <div id="status" class="status">พร้อมใช้งาน — เลือกภาษาหรือกดปุ่มไมค์เพื่อเริ่ม</div>
     </div>
 
-    <!-- แถบเลือกภาษาและปุ่มลัด -->
+    <!-- ช่องซ้าย = ภาษาของฉัน | ช่องขวา = ภาษาของคู่สนทนา -->
     <div class="card">
       <div class="row">
-        <select id="sourceLang" aria-label="ภาษาต้นทาง">
-          <option value="th-TH|th" selected>ไทย (TH)</option>
-          <option value="en-US|en">อังกฤษ (EN)</option>
-          <option value="ja-JP|ja">ญี่ปุ่น (JA)</option>
-          <option value="ko-KR|ko">เกาหลี (KO)</option>
-          <option value="zh-CN|zh-CN">จีนกลาง (ZH)</option>
+        <select id="myLang" aria-label="ภาษาของฉัน">
+          <option value="th-TH|th" selected>ฉัน: ไทย (TH)</option>
+          <option value="en-US|en">ฉัน: อังกฤษ อเมริกัน (EN-US)</option>
+          <option value="en-GB|en">ฉัน: อังกฤษ อังกฤษ (EN-GB)</option>
+          <option value="ja-JP|ja">ฉัน: ญี่ปุ่น (JA)</option>
+          <option value="ko-KR|ko">ฉัน: เกาหลี (KO)</option>
+          <option value="zh-CN|zh-CN">ฉัน: จีนกลาง (ZH-CN)</option>
+          <option value="zh-HK|zh-TW">ฉัน: จีนกวางตุ้ง (YUE/ZH)</option>
+          <option value="vi-VN|vi">ฉัน: เวียดนาม (VI)</option>
+          <option value="lo-LA|lo">ฉัน: ลาว (LO)</option>
+          <option value="km-KH|km">ฉัน: กัมพูชา (KM)</option>
+          <option value="ms-MY|ms">ฉัน: มาเลย์ (MS)</option>
+          <option value="id-ID|id">ฉัน: อินโดนีเซีย (ID)</option>
+          <option value="de-DE|de">ฉัน: เยอรมัน (DE)</option>
+          <option value="fr-FR|fr">ฉัน: ฝรั่งเศส (FR)</option>
+          <option value="es-ES|es">ฉัน: สเปน (ES)</option>
+          <option value="ru-RU|ru">ฉัน: รัสเซีย (RU)</option>
         </select>
-        <button id="swapBtn" class="swap-btn" type="button" title="สลับภาษาต้นทางและปลายทาง">⇄ สลับ</button>
-        <select id="targetLang" aria-label="ภาษาปลายทาง">
-          <option value="en-US|en" selected>อังกฤษ (EN)</option>
-          <option value="th-TH|th">ไทย (TH)</option>
-          <option value="ja-JP|ja">ญี่ปุ่น (JA)</option>
-          <option value="ko-KR|ko">เกาหลี (KO)</option>
-          <option value="zh-CN|zh-CN">จีนกลาง (ZH)</option>
+        <button id="swapBtn" class="swap-btn" type="button" title="สลับภาษาของฉันกับคู่สนทนา">⇄ สลับ</button>
+        <select id="partnerLang" aria-label="ภาษาของคู่สนทนา">
+          <option value="th-TH|th">คู่สนทนา: ไทย (TH)</option>
+          <option value="en-US|en" selected>คู่สนทนา: อังกฤษ อเมริกัน (EN-US)</option>
+          <option value="en-GB|en">คู่สนทนา: อังกฤษ อังกฤษ (EN-GB)</option>
+          <option value="ja-JP|ja">คู่สนทนา: ญี่ปุ่น (JA)</option>
+          <option value="ko-KR|ko">คู่สนทนา: เกาหลี (KO)</option>
+          <option value="zh-CN|zh-CN">คู่สนทนา: จีนกลาง (ZH-CN)</option>
+          <option value="zh-HK|zh-TW">คู่สนทนา: จีนกวางตุ้ง (YUE/ZH)</option>
+          <option value="vi-VN|vi">คู่สนทนา: เวียดนาม (VI)</option>
+          <option value="lo-LA|lo">คู่สนทนา: ลาว (LO)</option>
+          <option value="km-KH|km">คู่สนทนา: กัมพูชา (KM)</option>
+          <option value="ms-MY|ms">คู่สนทนา: มาเลย์ (MS)</option>
+          <option value="id-ID|id">คู่สนทนา: อินโดนีเซีย (ID)</option>
+          <option value="de-DE|de">คู่สนทนา: เยอรมัน (DE)</option>
+          <option value="fr-FR|fr">คู่สนทนา: ฝรั่งเศส (FR)</option>
+          <option value="es-ES|es">คู่สนทนา: สเปน (ES)</option>
+          <option value="ru-RU|ru">คู่สนทนา: รัสเซีย (RU)</option>
         </select>
       </div>
 
       <div class="row wrap" style="margin-top: 10px; justify-content: flex-start;">
         <button id="presetThEnBtn" class="pill-btn active" type="button">ไทย ↔ อังกฤษ</button>
         <button id="presetThJaBtn" class="pill-btn" type="button">ไทย ↔ ญี่ปุ่น</button>
-        <button id="clearAllBtn" class="pill-btn" type="button" style="margin-left: auto;">🧹 ล้างข้อความ</button>
+        <button id="presetThKoBtn" class="pill-btn" type="button">ไทย ↔ เกาหลี</button>
+        <button id="clearAllBtn" class="pill-btn" type="button" style="margin-left: auto;">🧹 ล้าง</button>
       </div>
 
       <div id="sourceText" class="box" style="color: #cbd5e1;">ข้อความที่พูดจะขึ้นตรงนี้...</div>
     </div>
 
-    <!-- ปุ่มพูดโหมด 2 ฝั่ง -->
+    <!-- ปุ่มพูด 2 ฝั่ง -->
     <div class="dialogue-grid">
       <button id="micMeBtn" class="mic-btn mic-me" type="button">🎙️ ฉันพูด</button>
       <button id="micPartnerBtn" class="mic-btn mic-partner" type="button">🗣️ คู่สนทนาพูด</button>
     </div>
 
-    <!-- กล่องแสดงคำแปล -->
+    <!-- กล่องคำแปล + ความเร็วเสียง + พลิกจอ -->
     <div class="card">
-      <div style="font-size: 13px; color: #94a3b8;">คำแปล</div>
+      <div class="row" style="margin-bottom: 4px;">
+        <span style="font-size: 13px; color: #94a3b8;">คำแปล</span>
+        <div class="row" style="gap: 5px;">
+          <button type="button" class="mini-btn speed-btn" data-rate="0.8">0.8x ช้า</button>
+          <button type="button" class="mini-btn speed-btn active" data-rate="1.0" style="border-color:#38bdf8;color:#38bdf8;">1.0x ปกติ</button>
+          <button type="button" class="mini-btn speed-btn" data-rate="1.15">1.15x ไว</button>
+          <button id="flipBtn" type="button" class="mini-btn">🔄 พลิกจอ</button>
+        </div>
+      </div>
+
       <div id="translatedText" class="box" style="color: #6ee7b7;">คำแปลจะขึ้นตรงนี้...</div>
+
       <div class="action-row">
         <button id="speakBtn" class="sub-btn" type="button">🔊 ฟังเสียงคำแปล</button>
         <button id="copyBtn" class="ghost-btn" type="button">📋 คัดลอก</button>
+      </div>
+    </div>
+
+    <!-- ปุ่มวลีใช้บ่อย -->
+    <div class="card">
+      <div style="font-size: 13px; color: #94a3b8;">วลีใช้บ่อย (แปลจากภาษาของฉัน → ภาษาของคู่สนทนา)</div>
+      <div id="phraseGrid" class="phrase-grid">
+        <button type="button" class="phrase-btn" data-phrase="สวัสดีครับ ยินดีที่ได้รู้จัก">👋 สวัสดีครับ</button>
+        <button type="button" class="phrase-btn" data-phrase="อันนี้ราคาเท่าไหร่ครับ">💰 ราคาเท่าไหร่</button>
+        <button type="button" class="phrase-btn" data-phrase="ลดราคาหน่อยได้ไหมครับ">🏷️ ลดได้ไหม</button>
+        <button type="button" class="phrase-btn" data-phrase="ขอโทษครับ ผมยังไม่ค่อยเข้าใจ">❓ ไม่เข้าใจ</button>
+        <button type="button" class="phrase-btn" data-phrase="ช่วยพูดช้าๆ อีกทีได้ไหมครับ">🐢 พูดช้าๆ อีกที</button>
+        <button type="button" class="phrase-btn" data-phrase="ขอบคุณมากครับ">🙏 ขอบคุณมากครับ</button>
       </div>
     </div>
 
@@ -271,30 +340,52 @@
   </div>
 
   <script>
-    const sourceSelect = document.getElementById('sourceLang');
-    const targetSelect = document.getElementById('targetLang');
+    const STORAGE_KEY = 'spoke_translator_history_v1';
+
+    const myLangSelect = document.getElementById('myLang');
+    const partnerLangSelect = document.getElementById('partnerLang');
     const swapBtn = document.getElementById('swapBtn');
     const presetThEnBtn = document.getElementById('presetThEnBtn');
     const presetThJaBtn = document.getElementById('presetThJaBtn');
+    const presetThKoBtn = document.getElementById('presetThKoBtn');
     const clearAllBtn = document.getElementById('clearAllBtn');
     const micMeBtn = document.getElementById('micMeBtn');
     const micPartnerBtn = document.getElementById('micPartnerBtn');
     const speakBtn = document.getElementById('speakBtn');
     const copyBtn = document.getElementById('copyBtn');
+    const flipBtn = document.getElementById('flipBtn');
+    const phraseGrid = document.getElementById('phraseGrid');
     const clearHistoryBtn = document.getElementById('clearHistoryBtn');
     const sourceTextEl = document.getElementById('sourceText');
     const translatedTextEl = document.getElementById('translatedText');
     const statusEl = document.getElementById('status');
     const historyListEl = document.getElementById('historyList');
+    const speedBtns = document.querySelectorAll('.speed-btn');
 
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     let rec = null;
     let isListening = false;
-    let activeSpeaker = 'me'; // 'me' | 'partner'
+    let activeSpeaker = 'me';
     let lastTranslated = '';
     let lastTargetSpeech = 'en-US';
-    let greetedOnce = false;
-    let historyItems = [];
+    let speechRate = 1.0;
+    let historyItems = loadHistory();
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed.slice(0, 15) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveHistory() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(historyItems.slice(0, 15)));
+      } catch (e) {}
+    }
 
     function setStatus(msg) {
       statusEl.textContent = msg;
@@ -310,7 +401,7 @@
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
         utter.lang = langCode;
-        utter.rate = 0.98;
+        utter.rate = speechRate;
         const voices = window.speechSynthesis.getVoices();
         const prefix = (langCode || 'en').slice(0, 2).toLowerCase();
         const matched = voices.find(v => v.lang.toLowerCase().startsWith(prefix));
@@ -324,7 +415,7 @@
         };
         utter.onend = finishOnce;
         utter.onerror = finishOnce;
-        setTimeout(finishOnce, 3000);
+        setTimeout(finishOnce, 3200);
         window.speechSynthesis.speak(utter);
       } catch (e) {
         console.warn('TTS error:', e);
@@ -343,12 +434,19 @@
     }
 
     function syncPresetButtons() {
-      const s = sourceSelect.value.split('|')[1];
-      const t = targetSelect.value.split('|')[1];
-      const isThEn = (s === 'th' && t === 'en') || (s === 'en' && t === 'th');
-      const isThJa = (s === 'th' && t === 'ja') || (s === 'ja' && t === 'th');
-      presetThEnBtn.classList.toggle('active', isThEn);
-      presetThJaBtn.classList.toggle('active', isThJa);
+      const m = myLangSelect.value.split('|')[1];
+      const p = partnerLangSelect.value.split('|')[1];
+      presetThEnBtn.classList.toggle('active', (m === 'th' && p === 'en') || (m === 'en' && p === 'th'));
+      presetThJaBtn.classList.toggle('active', (m === 'th' && p === 'ja') || (m === 'ja' && p === 'th'));
+      presetThKoBtn.classList.toggle('active', (m === 'th' && p === 'ko') || (m === 'ko' && p === 'th'));
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function renderHistory() {
@@ -376,17 +474,10 @@
       });
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
     function addHistory(entry) {
       historyItems.unshift(entry);
-      if (historyItems.length > 10) historyItems.pop();
+      if (historyItems.length > 15) historyItems.pop();
+      saveHistory();
       renderHistory();
     }
 
@@ -407,30 +498,85 @@
       }
     }
 
+    async function processTranslation(rawText, speakerLabel, srcShort, tgtShort, tgtSpeech) {
+      const text = (rawText || '').trim();
+      if (!text) return;
+      sourceTextEl.textContent = text;
+      setStatus('กำลังแปลภาษา...');
+      try {
+        const translated = await translateText(text, srcShort, tgtShort);
+        lastTranslated = translated;
+        lastTargetSpeech = tgtSpeech;
+        translatedTextEl.textContent = translated || '(ไม่พบคำแปล)';
+        setStatus('แปลเสร็จแล้ว');
+
+        if (translated) {
+          const now = new Date();
+          const timeLabel = now.toTimeString().slice(0, 5);
+          addHistory({
+            speakerLabel,
+            pairLabel: `${srcShort.toUpperCase()} → ${tgtShort.toUpperCase()}`,
+            timeLabel,
+            original: text,
+            translated,
+            targetSpeech: tgtSpeech
+          });
+          speakText(translated, tgtSpeech);
+        }
+      } catch (err) {
+        setStatus('แปลไม่สำเร็จ ลองใหม่อีกครั้ง');
+      }
+    }
+
     swapBtn.addEventListener('click', () => {
-      const temp = sourceSelect.value;
-      sourceSelect.value = targetSelect.value;
-      targetSelect.value = temp;
+      const temp = myLangSelect.value;
+      myLangSelect.value = partnerLangSelect.value;
+      partnerLangSelect.value = temp;
       syncPresetButtons();
-      setStatus('สลับภาษาเรียบร้อย');
+      setStatus('สลับภาษาของฉันกับคู่สนทนาแล้ว');
     });
 
     presetThEnBtn.addEventListener('click', () => {
-      sourceSelect.value = 'th-TH|th';
-      targetSelect.value = 'en-US|en';
+      myLangSelect.value = 'th-TH|th';
+      partnerLangSelect.value = 'en-US|en';
       syncPresetButtons();
-      setStatus('ตั้งค่าคู่ภาษา ไทย → อังกฤษ');
+      setStatus('ตั้งค่า ฉัน: ไทย ↔ คู่สนทนา: อังกฤษ');
     });
 
     presetThJaBtn.addEventListener('click', () => {
-      sourceSelect.value = 'th-TH|th';
-      targetSelect.value = 'ja-JP|ja';
+      myLangSelect.value = 'th-TH|th';
+      partnerLangSelect.value = 'ja-JP|ja';
       syncPresetButtons();
-      setStatus('ตั้งค่าคู่ภาษา ไทย → ญี่ปุ่น');
+      setStatus('ตั้งค่า ฉัน: ไทย ↔ คู่สนทนา: ญี่ปุ่น');
     });
 
-    sourceSelect.addEventListener('change', syncPresetButtons);
-    targetSelect.addEventListener('change', syncPresetButtons);
+    presetThKoBtn.addEventListener('click', () => {
+      myLangSelect.value = 'th-TH|th';
+      partnerLangSelect.value = 'ko-KR|ko';
+      syncPresetButtons();
+      setStatus('ตั้งค่า ฉัน: ไทย ↔ คู่สนทนา: เกาหลี');
+    });
+
+    myLangSelect.addEventListener('change', syncPresetButtons);
+    partnerLangSelect.addEventListener('change', syncPresetButtons);
+
+    speedBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        speechRate = Number(btn.getAttribute('data-rate')) || 1.0;
+        speedBtns.forEach((b) => {
+          b.style.borderColor = '#475569';
+          b.style.color = '#e2e8f0';
+        });
+        btn.style.borderColor = '#38bdf8';
+        btn.style.color = '#38bdf8';
+        setStatus(`ตั้งความเร็วเสียงพูดเป็น ${speechRate}x`);
+      });
+    });
+
+    flipBtn.addEventListener('click', () => {
+      translatedTextEl.classList.toggle('flipped');
+      setStatus(translatedTextEl.classList.contains('flipped') ? 'พลิกมุมมองคำแปลแล้ว' : 'คืนมุมมองคำแปลปกติ');
+    });
 
     clearAllBtn.addEventListener('click', () => {
       sourceTextEl.textContent = 'ข้อความที่พูดจะขึ้นตรงนี้...';
@@ -457,8 +603,18 @@
       }
     });
 
+    phraseGrid.addEventListener('click', (ev) => {
+      const btn = ev.target.closest('.phrase-btn');
+      if (!btn) return;
+      const phrase = btn.getAttribute('data-phrase');
+      const [, myShort] = myLangSelect.value.split('|');
+      const [partnerSpeech, partnerShort] = partnerLangSelect.value.split('|');
+      processTranslation(phrase, '⚡ วลีด่วน', myShort, partnerShort, partnerSpeech);
+    });
+
     clearHistoryBtn.addEventListener('click', () => {
       historyItems = [];
+      saveHistory();
       renderHistory();
       setStatus('ลบประวัติการแปลแล้ว');
     });
@@ -499,19 +655,14 @@
 
       activeSpeaker = speaker;
 
-      // โหมดคุย 2 ฝั่ง: ถ้าคู่สนทนาพูดและภาษาต้นทาง-ปลายทางตั้งไว้เป็นคู่กัน ให้สลับทิศทางให้เองอัตโนมัติ
-      if (speaker === 'partner') {
-        const currentSrc = sourceSelect.value;
-        const currentTgt = targetSelect.value;
-        if (currentSrc !== currentTgt) {
-          sourceSelect.value = currentTgt;
-          targetSelect.value = currentSrc;
-          syncPresetButtons();
-        }
-      }
+      const [mySpeech, myShort] = myLangSelect.value.split('|');
+      const [partnerSpeech, partnerShort] = partnerLangSelect.value.split('|');
 
-      const [srcSpeech, srcShort] = sourceSelect.value.split('|');
-      const [tgtSpeech, tgtShort] = targetSelect.value.split('|');
+      // ไม่ swap ช่องเลือกภาษา แต่กำหนดทิศทางตามผู้พูดโดยตรง
+      const srcSpeech = speaker === 'me' ? mySpeech : partnerSpeech;
+      const srcShort = speaker === 'me' ? myShort : partnerShort;
+      const tgtSpeech = speaker === 'me' ? partnerSpeech : mySpeech;
+      const tgtShort = speaker === 'me' ? partnerShort : myShort;
       lastTargetSpeech = tgtSpeech;
 
       rec = new SpeechRec();
@@ -523,35 +674,18 @@
         isListening = true;
         updateMicButtonsUI();
         const who = speaker === 'me' ? 'ฉัน' : 'คู่สนทนา';
-        setStatus(`Spoke กำลังฟัง (${who} • ${srcShort.toUpperCase()})...`);
+        setStatus(`Spoke กำลังฟัง (${who} • ${srcShort.toUpperCase()} → ${tgtShort.toUpperCase()})...`);
       };
 
       rec.onresult = async (event) => {
         const transcript = event.results[event.results.length - 1][0].transcript.trim();
-        sourceTextEl.textContent = transcript;
-        setStatus('กำลังแปลภาษา...');
-        try {
-          const translated = await translateText(transcript, srcShort, tgtShort);
-          lastTranslated = translated;
-          translatedTextEl.textContent = translated || '(ไม่พบคำแปล)';
-          setStatus('แปลเสร็จแล้ว');
-
-          if (translated) {
-            const now = new Date();
-            const timeLabel = now.toTimeString().slice(0, 5);
-            addHistory({
-              speakerLabel: speaker === 'me' ? '🎙️ ฉัน' : '🗣️ คู่สนทนา',
-              pairLabel: `${srcShort.toUpperCase()} → ${tgtShort.toUpperCase()}`,
-              timeLabel,
-              original: transcript,
-              translated,
-              targetSpeech: tgtSpeech
-            });
-            speakText(translated, tgtSpeech);
-          }
-        } catch (err) {
-          setStatus('แปลไม่สำเร็จ ลองใหม่อีกครั้ง');
-        }
+        await processTranslation(
+          transcript,
+          speaker === 'me' ? '🎙️ ฉัน' : '🗣️ คู่สนทนา',
+          srcShort,
+          tgtShort,
+          tgtSpeech
+        );
       };
 
       rec.onerror = (ev) => {
@@ -571,19 +705,10 @@
       }
     }
 
-    function handleMicTrigger(speaker) {
-      if (!greetedOnce) {
-        greetedOnce = true;
-        speakText('สวัสดีค่ะ Spoke ยินดีรับใช้ค่ะ', 'th-TH', () => {
-          startVoiceForSpeaker(speaker);
-        });
-        return;
-      }
-      startVoiceForSpeaker(speaker);
-    }
+    micMeBtn.addEventListener('click', () => startVoiceForSpeaker('me'));
+    micPartnerBtn.addEventListener('click', () => startVoiceForSpeaker('partner'));
 
-    micMeBtn.addEventListener('click', () => handleMicTrigger('me'));
-    micPartnerBtn.addEventListener('click', () => handleMicTrigger('partner'));
+    renderHistory();
   </script>
 </body>
 </html>
