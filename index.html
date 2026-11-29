@@ -3,52 +3,270 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cherry Voice Translator</title>
+  <title>Spoke (Voice Translator)</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #0f172a; color: #f8fafc; min-height: 100vh; display: flex; justify-content: center; padding: 16px; }
-    .app { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 14px; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 16px; }
-    .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
-    select, button { border-radius: 12px; border: none; padding: 10px 14px; font-size: 15px; font-weight: 600; }
-    select { background: #0f172a; color: #f8fafc; border: 1px solid #475569; flex: 1; }
-    .swap-btn { background: #334155; color: #f8fafc; cursor: pointer; }
-    .box { margin-top: 10px; background: #0f172a; border-radius: 12px; padding: 12px; min-height: 92px; font-size: 18px; line-height: 1.5; white-space: pre-wrap; }
-    .mic-btn { width: 100%; padding: 16px; font-size: 18px; background: #10b981; color: #052e16; cursor: pointer; }
-    .mic-btn.listening { background: #ef4444; color: #ffffff; }
-    .sub-btn { background: #3b82f6; color: #ffffff; cursor: pointer; margin-top: 10px; width: 100%; }
-    .status { font-size: 13px; color: #94a3b8; text-align: center; }
+    body {
+      margin: 0;
+      background: #0f172a;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 14px;
+    }
+    .app {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .header {
+      text-align: center;
+      padding-top: 4px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: 0.3px;
+    }
+    .status {
+      margin-top: 4px;
+      font-size: 13px;
+      color: #94a3b8;
+      min-height: 18px;
+    }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .wrap {
+      flex-wrap: wrap;
+    }
+    select, button {
+      border-radius: 12px;
+      border: none;
+      padding: 10px 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    select {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      flex: 1;
+      min-width: 115px;
+      cursor: pointer;
+    }
+    .swap-btn {
+      background: #334155;
+      color: #f8fafc;
+      white-space: nowrap;
+    }
+    .pill-btn {
+      background: #0f172a;
+      color: #cbd5e1;
+      border: 1px solid #475569;
+      padding: 7px 11px;
+      font-size: 13px;
+    }
+    .pill-btn.active {
+      background: #0ea5e9;
+      color: #082f49;
+      border-color: #38bdf8;
+    }
+    .box {
+      margin-top: 10px;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px;
+      min-height: 82px;
+      font-size: 18px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .dialogue-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .mic-btn {
+      width: 100%;
+      padding: 15px 12px;
+      font-size: 16px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .mic-me {
+      background: #10b981;
+      color: #052e16;
+    }
+    .mic-partner {
+      background: #38bdf8;
+      color: #082f49;
+    }
+    .mic-btn.listening {
+      background: #ef4444;
+      color: #ffffff;
+    }
+    .action-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .sub-btn {
+      flex: 1;
+      background: #3b82f6;
+      color: #ffffff;
+      font-size: 14px;
+      padding: 10px;
+    }
+    .ghost-btn {
+      background: #334155;
+      color: #e2e8f0;
+      font-size: 14px;
+      padding: 10px 12px;
+    }
+    .history-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    .history-item {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .history-meta {
+      font-size: 12px;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .history-orig {
+      font-size: 14px;
+      color: #cbd5e1;
+    }
+    .history-trans {
+      font-size: 16px;
+      color: #6ee7b7;
+      font-weight: 600;
+    }
+    .history-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .mini-btn {
+      padding: 5px 9px;
+      font-size: 12px;
+      border-radius: 8px;
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+    }
+    .empty-msg {
+      font-size: 13px;
+      color: #64748b;
+      text-align: center;
+      padding: 10px 0;
+    }
+    @media (max-width: 440px) {
+      .dialogue-grid {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
 <body>
   <div class="app">
-    <h2 style="margin: 4px 0 0; text-align: center;">แปลภาษาพูด (Voice Translator)</h2>
-    <div id="status" class="status">พร้อมใช้งาน — กดปุ่มไมค์เพื่อเริ่มพูด</div>
+    <div class="header">
+      <h1>Spoke (Voice Translator)</h1>
+      <div id="status" class="status">พร้อมใช้งาน — เลือกฝั่งพูดหรือกดปุ่มไมค์เพื่อเริ่ม</div>
+    </div>
 
+    <!-- แถบเลือกภาษาและปุ่มลัด -->
     <div class="card">
       <div class="row">
-        <select id="sourceLang">
+        <select id="sourceLang" aria-label="ภาษาต้นทาง">
           <option value="th-TH|th" selected>ไทย (TH)</option>
           <option value="en-US|en">อังกฤษ (EN)</option>
           <option value="ja-JP|ja">ญี่ปุ่น (JA)</option>
+          <option value="ko-KR|ko">เกาหลี (KO)</option>
+          <option value="zh-CN|zh-CN">จีนกลาง (ZH)</option>
         </select>
-        <button id="swapBtn" class="swap-btn" type="button">⇄ สลับ</button>
-        <select id="targetLang">
+        <button id="swapBtn" class="swap-btn" type="button" title="สลับภาษาต้นทางและปลายทาง">⇄ สลับ</button>
+        <select id="targetLang" aria-label="ภาษาปลายทาง">
           <option value="en-US|en" selected>อังกฤษ (EN)</option>
           <option value="th-TH|th">ไทย (TH)</option>
           <option value="ja-JP|ja">ญี่ปุ่น (JA)</option>
+          <option value="ko-KR|ko">เกาหลี (KO)</option>
+          <option value="zh-CN|zh-CN">จีนกลาง (ZH)</option>
         </select>
+      </div>
+
+      <div class="row wrap" style="margin-top: 10px; justify-content: flex-start;">
+        <button id="presetThEnBtn" class="pill-btn active" type="button">ไทย ↔ อังกฤษ</button>
+        <button id="presetThJaBtn" class="pill-btn" type="button">ไทย ↔ ญี่ปุ่น</button>
+        <button id="clearAllBtn" class="pill-btn" type="button" style="margin-left: auto;">🧹 ล้างข้อความ</button>
       </div>
 
       <div id="sourceText" class="box" style="color: #cbd5e1;">ข้อความที่พูดจะขึ้นตรงนี้...</div>
     </div>
 
-    <button id="micBtn" class="mic-btn" type="button">🎙️ กดพูดแปลภาษา</button>
+    <!-- ปุ่มพูดโหมด 2 ฝั่ง -->
+    <div class="dialogue-grid">
+      <button id="micMeBtn" class="mic-btn mic-me" type="button">🎙️ ฉันพูด</button>
+      <button id="micPartnerBtn" class="mic-btn mic-partner" type="button">🗣️ คู่สนทนาพูด</button>
+    </div>
 
+    <!-- กล่องแสดงคำแปล -->
     <div class="card">
       <div style="font-size: 13px; color: #94a3b8;">คำแปล</div>
       <div id="translatedText" class="box" style="color: #6ee7b7;">คำแปลจะขึ้นตรงนี้...</div>
-      <button id="speakBtn" class="sub-btn" type="button">🔊 ฟังเสียงคำแปลอีกครั้ง</button>
+      <div class="action-row">
+        <button id="speakBtn" class="sub-btn" type="button">🔊 ฟังเสียงคำแปล</button>
+        <button id="copyBtn" class="ghost-btn" type="button">📋 คัดลอก</button>
+      </div>
+    </div>
+
+    <!-- ประวัติคำแปลล่าสุด -->
+    <div class="card">
+      <div class="history-title-row">
+        <span style="font-size: 14px; font-weight: 700;">ประวัติคำแปลล่าสุด</span>
+        <button id="clearHistoryBtn" class="mini-btn" type="button">ลบประวัติ</button>
+      </div>
+      <div id="historyList" class="history-list">
+        <div class="empty-msg">ยังไม่มีประวัติการแปล</div>
+      </div>
     </div>
   </div>
 
@@ -56,34 +274,61 @@
     const sourceSelect = document.getElementById('sourceLang');
     const targetSelect = document.getElementById('targetLang');
     const swapBtn = document.getElementById('swapBtn');
-    const micBtn = document.getElementById('micBtn');
+    const presetThEnBtn = document.getElementById('presetThEnBtn');
+    const presetThJaBtn = document.getElementById('presetThJaBtn');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+    const micMeBtn = document.getElementById('micMeBtn');
+    const micPartnerBtn = document.getElementById('micPartnerBtn');
     const speakBtn = document.getElementById('speakBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const clearHistoryBtn = document.getElementById('clearHistoryBtn');
     const sourceTextEl = document.getElementById('sourceText');
     const translatedTextEl = document.getElementById('translatedText');
     const statusEl = document.getElementById('status');
+    const historyListEl = document.getElementById('historyList');
 
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     let rec = null;
     let isListening = false;
+    let activeSpeaker = 'me'; // 'me' | 'partner'
     let lastTranslated = '';
+    let lastTargetSpeech = 'en-US';
+    let greetedOnce = false;
+    let historyItems = [];
 
     function setStatus(msg) {
       statusEl.textContent = msg;
     }
 
-    function speakText(text, langCode) {
-      if (!text || !('speechSynthesis' in window)) return;
+    function speakText(text, langCode, onDone) {
+      if (!text || !('speechSynthesis' in window)) {
+        if (typeof onDone === 'function') onDone();
+        return;
+      }
       try {
+        window.speechSynthesis.resume();
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
         utter.lang = langCode;
         utter.rate = 0.98;
         const voices = window.speechSynthesis.getVoices();
-        const matched = voices.find(v => v.lang.toLowerCase().startsWith(langCode.slice(0, 2).toLowerCase()));
+        const prefix = (langCode || 'en').slice(0, 2).toLowerCase();
+        const matched = voices.find(v => v.lang.toLowerCase().startsWith(prefix));
         if (matched) utter.voice = matched;
+
+        let finished = false;
+        const finishOnce = () => {
+          if (finished) return;
+          finished = true;
+          if (typeof onDone === 'function') onDone();
+        };
+        utter.onend = finishOnce;
+        utter.onerror = finishOnce;
+        setTimeout(finishOnce, 3000);
         window.speechSynthesis.speak(utter);
       } catch (e) {
         console.warn('TTS error:', e);
+        if (typeof onDone === 'function') onDone();
       }
     }
 
@@ -97,32 +342,177 @@
       return (data[0] || []).map(item => item[0]).join('');
     }
 
+    function syncPresetButtons() {
+      const s = sourceSelect.value.split('|')[1];
+      const t = targetSelect.value.split('|')[1];
+      const isThEn = (s === 'th' && t === 'en') || (s === 'en' && t === 'th');
+      const isThJa = (s === 'th' && t === 'ja') || (s === 'ja' && t === 'th');
+      presetThEnBtn.classList.toggle('active', isThEn);
+      presetThJaBtn.classList.toggle('active', isThJa);
+    }
+
+    function renderHistory() {
+      if (!historyItems.length) {
+        historyListEl.innerHTML = '<div class="empty-msg">ยังไม่มีประวัติการแปล</div>';
+        return;
+      }
+      historyListEl.innerHTML = '';
+      historyItems.forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = 'history-item';
+        div.innerHTML = `
+          <div class="history-meta">
+            <span>${item.speakerLabel} • ${item.pairLabel}</span>
+            <span>${item.timeLabel}</span>
+          </div>
+          <div class="history-orig">${escapeHtml(item.original)}</div>
+          <div class="history-trans">${escapeHtml(item.translated)}</div>
+          <div class="history-actions">
+            <button class="mini-btn" type="button" data-play="${idx}">🔊 ฟังซ้ำ</button>
+            <button class="mini-btn" type="button" data-copy="${idx}">📋 คัดลอก</button>
+          </div>
+        `;
+        historyListEl.appendChild(div);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function addHistory(entry) {
+      historyItems.unshift(entry);
+      if (historyItems.length > 10) historyItems.pop();
+      renderHistory();
+    }
+
+    function updateMicButtonsUI() {
+      micMeBtn.classList.remove('listening');
+      micPartnerBtn.classList.remove('listening');
+      micMeBtn.textContent = '🎙️ ฉันพูด';
+      micPartnerBtn.textContent = '🗣️ คู่สนทนาพูด';
+
+      if (isListening) {
+        if (activeSpeaker === 'me') {
+          micMeBtn.classList.add('listening');
+          micMeBtn.textContent = '⏹️ กำลังฟัง (ฉัน)...';
+        } else {
+          micPartnerBtn.classList.add('listening');
+          micPartnerBtn.textContent = '⏹️ กำลังฟัง (คู่สนทนา)...';
+        }
+      }
+    }
+
     swapBtn.addEventListener('click', () => {
       const temp = sourceSelect.value;
       sourceSelect.value = targetSelect.value;
       targetSelect.value = temp;
+      syncPresetButtons();
       setStatus('สลับภาษาเรียบร้อย');
     });
 
-    speakBtn.addEventListener('click', () => {
-      const [, tlShort] = targetSelect.value.split('|');
-      const [tlSpeech] = targetSelect.value.split('|');
-      if (lastTranslated) speakText(lastTranslated, tlSpeech || tlShort);
+    presetThEnBtn.addEventListener('click', () => {
+      sourceSelect.value = 'th-TH|th';
+      targetSelect.value = 'en-US|en';
+      syncPresetButtons();
+      setStatus('ตั้งค่าคู่ภาษา ไทย → อังกฤษ');
     });
 
-    micBtn.addEventListener('click', () => {
+    presetThJaBtn.addEventListener('click', () => {
+      sourceSelect.value = 'th-TH|th';
+      targetSelect.value = 'ja-JP|ja';
+      syncPresetButtons();
+      setStatus('ตั้งค่าคู่ภาษา ไทย → ญี่ปุ่น');
+    });
+
+    sourceSelect.addEventListener('change', syncPresetButtons);
+    targetSelect.addEventListener('change', syncPresetButtons);
+
+    clearAllBtn.addEventListener('click', () => {
+      sourceTextEl.textContent = 'ข้อความที่พูดจะขึ้นตรงนี้...';
+      translatedTextEl.textContent = 'คำแปลจะขึ้นตรงนี้...';
+      lastTranslated = '';
+      setStatus('ล้างข้อความบนหน้าจอแล้ว');
+    });
+
+    speakBtn.addEventListener('click', () => {
+      if (lastTranslated) {
+        speakText(lastTranslated, lastTargetSpeech);
+        setStatus('กำลังอ่านคำแปล...');
+      }
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      const textToCopy = lastTranslated || translatedTextEl.textContent;
+      if (!textToCopy || textToCopy === 'คำแปลจะขึ้นตรงนี้...') return;
+      try {
+        await navigator.clipboard.writeText(textToCopy);
+        setStatus('คัดลอกคำแปลแล้ว');
+      } catch (e) {
+        setStatus('ไม่สามารถคัดลอกอัตโนมัติได้');
+      }
+    });
+
+    clearHistoryBtn.addEventListener('click', () => {
+      historyItems = [];
+      renderHistory();
+      setStatus('ลบประวัติการแปลแล้ว');
+    });
+
+    historyListEl.addEventListener('click', async (ev) => {
+      const playIdx = ev.target.getAttribute('data-play');
+      const copyIdx = ev.target.getAttribute('data-copy');
+      if (playIdx !== null) {
+        const item = historyItems[Number(playIdx)];
+        if (item) {
+          speakText(item.translated, item.targetSpeech);
+          setStatus('กำลังฟังคำแปลย้อนหลัง...');
+        }
+      } else if (copyIdx !== null) {
+        const item = historyItems[Number(copyIdx)];
+        if (item) {
+          try {
+            await navigator.clipboard.writeText(item.translated);
+            setStatus('คัดลอกคำแปลจากประวัติแล้ว');
+          } catch (e) {
+            setStatus('คัดลอกไม่สำเร็จ');
+          }
+        }
+      }
+    });
+
+    function startVoiceForSpeaker(speaker) {
       if (!SpeechRec) {
         setStatus('เบราว์เซอร์นี้ไม่รองรับการรับเสียง (แนะนำ Chrome)');
         return;
       }
 
       if (isListening && rec) {
+        const sameSpeaker = (activeSpeaker === speaker);
         rec.stop();
-        return;
+        if (sameSpeaker) return;
+      }
+
+      activeSpeaker = speaker;
+
+      // โหมดคุย 2 ฝั่ง: ถ้าคู่สนทนาพูดและภาษาต้นทาง-ปลายทางตั้งไว้เป็นคู่กัน ให้สลับทิศทางให้เองอัตโนมัติ
+      if (speaker === 'partner') {
+        const currentSrc = sourceSelect.value;
+        const currentTgt = targetSelect.value;
+        if (currentSrc !== currentTgt) {
+          sourceSelect.value = currentTgt;
+          targetSelect.value = currentSrc;
+          syncPresetButtons();
+        }
       }
 
       const [srcSpeech, srcShort] = sourceSelect.value.split('|');
       const [tgtSpeech, tgtShort] = targetSelect.value.split('|');
+      lastTargetSpeech = tgtSpeech;
 
       rec = new SpeechRec();
       rec.lang = srcSpeech;
@@ -131,9 +521,9 @@
 
       rec.onstart = () => {
         isListening = true;
-        micBtn.classList.add('listening');
-        micBtn.textContent = '⏹️ กำลังฟัง... แตะเพื่อหยุด';
-        setStatus(`กำลังฟังภาษา (${srcShort.toUpperCase()})...`);
+        updateMicButtonsUI();
+        const who = speaker === 'me' ? 'ฉัน' : 'คู่สนทนา';
+        setStatus(`Spoke กำลังฟัง (${who} • ${srcShort.toUpperCase()})...`);
       };
 
       rec.onresult = async (event) => {
@@ -145,7 +535,20 @@
           lastTranslated = translated;
           translatedTextEl.textContent = translated || '(ไม่พบคำแปล)';
           setStatus('แปลเสร็จแล้ว');
-          if (translated) speakText(translated, tgtSpeech);
+
+          if (translated) {
+            const now = new Date();
+            const timeLabel = now.toTimeString().slice(0, 5);
+            addHistory({
+              speakerLabel: speaker === 'me' ? '🎙️ ฉัน' : '🗣️ คู่สนทนา',
+              pairLabel: `${srcShort.toUpperCase()} → ${tgtShort.toUpperCase()}`,
+              timeLabel,
+              original: transcript,
+              translated,
+              targetSpeech: tgtSpeech
+            });
+            speakText(translated, tgtSpeech);
+          }
         } catch (err) {
           setStatus('แปลไม่สำเร็จ ลองใหม่อีกครั้ง');
         }
@@ -157,8 +560,7 @@
 
       rec.onend = () => {
         isListening = false;
-        micBtn.classList.remove('listening');
-        micBtn.textContent = '🎙️ กดพูดแปลภาษา';
+        updateMicButtonsUI();
       };
 
       try {
@@ -167,7 +569,21 @@
       } catch (e) {
         setStatus('เปิดไมค์ไม่ได้ ลองแตะใหม่อีกครั้ง');
       }
-    });
+    }
+
+    function handleMicTrigger(speaker) {
+      if (!greetedOnce) {
+        greetedOnce = true;
+        speakText('สวัสดีค่ะ Spoke ยินดีรับใช้ค่ะ', 'th-TH', () => {
+          startVoiceForSpeaker(speaker);
+        });
+        return;
+      }
+      startVoiceForSpeaker(speaker);
+    }
+
+    micMeBtn.addEventListener('click', () => handleMicTrigger('me'));
+    micPartnerBtn.addEventListener('click', () => handleMicTrigger('partner'));
   </script>
 </body>
 </html>
