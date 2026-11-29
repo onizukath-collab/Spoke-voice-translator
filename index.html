@@ -9,9 +9,10 @@
   <meta name="apple-mobile-web-app-title" content="Spoke" />
   <title>Spoke (Voice Translator)</title>
 
+  <!-- ไอคอนจากไฟล์รูปที่อัปโหลดบน GitHub -->
   <link id="faviconLink" rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link id="appleIconLink" rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
-  <link rel="manifest" href="./manifest.json" />
+  <link id="manifestLink" rel="manifest" />
 
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -468,7 +469,35 @@
     let speechRate = 1.0;
     let historyItems = loadHistory();
     let phraseItems = loadPhrases();
-    let fallbackAudio = null;
+
+    (function setupManifest() {
+      const manifestObj = {
+        name: 'Spoke (Voice Translator)',
+        short_name: 'Spoke',
+        start_url: './',
+        display: 'standalone',
+        background_color: '#0f172a',
+        theme_color: '#0f172a',
+        icons: [
+          {
+            src: './icon-192.png',
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'any maskable'
+          },
+          {
+            src: './icon-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'any maskable'
+          }
+        ]
+      };
+      const manifestLink = document.getElementById('manifestLink');
+      if (manifestLink) {
+        manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
+      }
+    })();
 
     function loadHistory() {
       try {
@@ -537,42 +566,8 @@
       return candidates[0];
     }
 
-    function playFallbackAudio(text, langCode, onDone) {
-      const shortLang = (langCode || 'th-TH').split('-')[0];
-      const url = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(shortLang)}&q=${encodeURIComponent(text)}`;
-
-      try {
-        if (fallbackAudio) {
-          fallbackAudio.pause();
-          fallbackAudio = null;
-        }
-        const audio = new Audio(url);
-        fallbackAudio = audio;
-        audio.playbackRate = Math.max(0.75, Math.min(1.25, speechRate));
-        setStatus(`กำลังอ่านเสียงสำรอง (${shortLang.toUpperCase()})...`, 'speaking');
-
-        audio.onended = () => {
-          setStatus('พร้อมใช้งาน', 'ready');
-          if (typeof onDone === 'function') onDone();
-        };
-
-        audio.onerror = () => {
-          setStatus('เครื่องนี้ไม่ออกเสียง (ให้อ่านข้อความบนจอแทน)', 'ready');
-          if (typeof onDone === 'function') onDone();
-        };
-
-        audio.play().catch(() => {
-          setStatus('แตะปุ่ม "ฟังเสียงคำแปล" เพื่อเปิดเสียง', 'ready');
-          if (typeof onDone === 'function') onDone();
-        });
-      } catch (e) {
-        setStatus('เครื่องนี้ไม่ออกเสียง (ให้อ่านข้อความบนจอแทน)', 'ready');
-        if (typeof onDone === 'function') onDone();
-      }
-    }
-
     function speakText(text, langCode, onDone) {
-      if (!text) {
+      if (!text || !('speechSynthesis' in window)) {
         if (typeof onDone === 'function') onDone();
         return;
       }
@@ -582,20 +577,18 @@
         .replace(/([,.!?…;:])\s*/g, '$1 ')
         .trim();
 
-      const chosenVoice = ('speechSynthesis' in window) ? pickBestVoice(langCode) : null;
-
-      if (!chosenVoice) {
-        playFallbackAudio(pacedText, langCode, onDone);
-        return;
-      }
-
       try {
         window.speechSynthesis.resume();
         window.speechSynthesis.cancel();
 
         const utter = new SpeechSynthesisUtterance(pacedText);
         utter.lang = langCode;
-        utter.voice = chosenVoice;
+
+        const chosenVoice = pickBestVoice(langCode);
+        if (chosenVoice) {
+          utter.voice = chosenVoice;
+        }
+
         utter.rate = Math.max(0.7, Math.min(1.3, speechRate * 0.96));
         utter.pitch = 0.94;
 
@@ -609,16 +602,13 @@
 
         setStatus(`กำลังอ่านออกเสียง (${langCode})...`, 'speaking');
         utter.onend = finishOnce;
-        utter.onerror = () => {
-          if (finished) return;
-          finished = true;
-          playFallbackAudio(pacedText, langCode, onDone);
-        };
+        utter.onerror = finishOnce;
         setTimeout(finishOnce, Math.max(3500, pacedText.length * 90));
 
         window.speechSynthesis.speak(utter);
       } catch (e) {
-        playFallbackAudio(pacedText, langCode, onDone);
+        console.warn('TTS error:', e);
+        if (typeof onDone === 'function') onDone();
       }
     }
 
