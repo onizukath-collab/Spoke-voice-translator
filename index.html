@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cherry Voice Translator</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; min-height: 100vh; display: flex; justify-content: center; padding: 16px; }
+    .app { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 16px; }
+    .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+    select, button { border-radius: 12px; border: none; padding: 10px 14px; font-size: 15px; font-weight: 600; }
+    select { background: #0f172a; color: #f8fafc; border: 1px solid #475569; flex: 1; }
+    .swap-btn { background: #334155; color: #f8fafc; cursor: pointer; }
+    .box { margin-top: 10px; background: #0f172a; border-radius: 12px; padding: 12px; min-height: 92px; font-size: 18px; line-height: 1.5; white-space: pre-wrap; }
+    .mic-btn { width: 100%; padding: 16px; font-size: 18px; background: #10b981; color: #052e16; cursor: pointer; }
+    .mic-btn.listening { background: #ef4444; color: #ffffff; }
+    .sub-btn { background: #3b82f6; color: #ffffff; cursor: pointer; margin-top: 10px; width: 100%; }
+    .status { font-size: 13px; color: #94a3b8; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h2 style="margin: 4px 0 0; text-align: center;">แปลภาษาพูด (Voice Translator)</h2>
+    <div id="status" class="status">พร้อมใช้งาน — กดปุ่มไมค์เพื่อเริ่มพูด</div>
+
+    <div class="card">
+      <div class="row">
+        <select id="sourceLang">
+          <option value="th-TH|th" selected>ไทย (TH)</option>
+          <option value="en-US|en">อังกฤษ (EN)</option>
+          <option value="ja-JP|ja">ญี่ปุ่น (JA)</option>
+        </select>
+        <button id="swapBtn" class="swap-btn" type="button">⇄ สลับ</button>
+        <select id="targetLang">
+          <option value="en-US|en" selected>อังกฤษ (EN)</option>
+          <option value="th-TH|th">ไทย (TH)</option>
+          <option value="ja-JP|ja">ญี่ปุ่น (JA)</option>
+        </select>
+      </div>
+
+      <div id="sourceText" class="box" style="color: #cbd5e1;">ข้อความที่พูดจะขึ้นตรงนี้...</div>
+    </div>
+
+    <button id="micBtn" class="mic-btn" type="button">🎙️ กดพูดแปลภาษา</button>
+
+    <div class="card">
+      <div style="font-size: 13px; color: #94a3b8;">คำแปล</div>
+      <div id="translatedText" class="box" style="color: #6ee7b7;">คำแปลจะขึ้นตรงนี้...</div>
+      <button id="speakBtn" class="sub-btn" type="button">🔊 ฟังเสียงคำแปลอีกครั้ง</button>
+    </div>
+  </div>
+
+  <script>
+    const sourceSelect = document.getElementById('sourceLang');
+    const targetSelect = document.getElementById('targetLang');
+    const swapBtn = document.getElementById('swapBtn');
+    const micBtn = document.getElementById('micBtn');
+    const speakBtn = document.getElementById('speakBtn');
+    const sourceTextEl = document.getElementById('sourceText');
+    const translatedTextEl = document.getElementById('translatedText');
+    const statusEl = document.getElementById('status');
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let rec = null;
+    let isListening = false;
+    let lastTranslated = '';
+
+    function setStatus(msg) {
+      statusEl.textContent = msg;
+    }
+
+    function speakText(text, langCode) {
+      if (!text || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = langCode;
+        utter.rate = 0.98;
+        const voices = window.speechSynthesis.getVoices();
+        const matched = voices.find(v => v.lang.toLowerCase().startsWith(langCode.slice(0, 2).toLowerCase()));
+        if (matched) utter.voice = matched;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        console.warn('TTS error:', e);
+      }
+    }
+
+    async function translateText(text, sl, tl) {
+      if (!text.trim()) return '';
+      if (sl === tl) return text;
+      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&q=${encodeURIComponent(text)}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Translate request failed');
+      const data = await res.json();
+      return (data[0] || []).map(item => item[0]).join('');
+    }
+
+    swapBtn.addEventListener('click', () => {
+      const temp = sourceSelect.value;
+      sourceSelect.value = targetSelect.value;
+      targetSelect.value = temp;
+      setStatus('สลับภาษาเรียบร้อย');
+    });
+
+    speakBtn.addEventListener('click', () => {
+      const [, tlShort] = targetSelect.value.split('|');
+      const [tlSpeech] = targetSelect.value.split('|');
+      if (lastTranslated) speakText(lastTranslated, tlSpeech || tlShort);
+    });
+
+    micBtn.addEventListener('click', () => {
+      if (!SpeechRec) {
+        setStatus('เบราว์เซอร์นี้ไม่รองรับการรับเสียง (แนะนำ Chrome)');
+        return;
+      }
+
+      if (isListening && rec) {
+        rec.stop();
+        return;
+      }
+
+      const [srcSpeech, srcShort] = sourceSelect.value.split('|');
+      const [tgtSpeech, tgtShort] = targetSelect.value.split('|');
+
+      rec = new SpeechRec();
+      rec.lang = srcSpeech;
+      rec.interimResults = false;
+      rec.continuous = false;
+
+      rec.onstart = () => {
+        isListening = true;
+        micBtn.classList.add('listening');
+        micBtn.textContent = '⏹️ กำลังฟัง... แตะเพื่อหยุด';
+        setStatus(`กำลังฟังภาษา (${srcShort.toUpperCase()})...`);
+      };
+
+      rec.onresult = async (event) => {
+        const transcript = event.results[event.results.length - 1][0].transcript.trim();
+        sourceTextEl.textContent = transcript;
+        setStatus('กำลังแปลภาษา...');
+        try {
+          const translated = await translateText(transcript, srcShort, tgtShort);
+          lastTranslated = translated;
+          translatedTextEl.textContent = translated || '(ไม่พบคำแปล)';
+          setStatus('แปลเสร็จแล้ว');
+          if (translated) speakText(translated, tgtSpeech);
+        } catch (err) {
+          setStatus('แปลไม่สำเร็จ ลองใหม่อีกครั้ง');
+        }
+      };
+
+      rec.onerror = (ev) => {
+        setStatus(`เกิดข้อผิดพลาดของไมค์: ${ev.error || 'unknown'}`);
+      };
+
+      rec.onend = () => {
+        isListening = false;
+        micBtn.classList.remove('listening');
+        micBtn.textContent = '🎙️ กดพูดแปลภาษา';
+      };
+
+      try {
+        window.speechSynthesis?.cancel();
+        rec.start();
+      } catch (e) {
+        setStatus('เปิดไมค์ไม่ได้ ลองแตะใหม่อีกครั้ง');
+      }
+    });
+  </script>
+</body>
+</html>
